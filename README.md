@@ -47,6 +47,19 @@ Risk-Stratified Reports
 
 ## Quick Start
 
+### System Requirements
+
+**Option A: Full Pipeline with Kraken2 (Recommended for Production)**
+- Kraken2 Mini database: ~8GB disk space (or ~30GB for standard)
+- 4+ GB RAM
+- For complete microbiome analysis from raw FASTQ → clinical results
+
+**Option B: Analysis Engine Only (Recommended for Testing/Development)**
+- ~100MB disk space
+- Includes Python analysis engine + CLI/API + all tests
+- Use with pre-computed abundance tables or mock data
+- Perfect for development, CI/CD, and demonstrations
+
 ### Prerequisites
 
 ```bash
@@ -63,24 +76,37 @@ pip install -r requirements.txt
 
 ### Basic Usage
 
-#### 1. Run Full Pipeline (Nextflow)
+#### 1. Quick Test (No Database Required)
 
 ```bash
+# Test the analysis engine
+pytest tests/ -v  # Run all 25 tests (99% coverage)
+
+# Try the CLI with mock data
+python -m api.cli report examples/mock_abundance.tsv --sample mock_healthy_gut_1
+```
+
+#### 2. Run Full Pipeline (Nextflow with Kraken2 Mini)
+
+```bash
+# Download Kraken2 Mini database (one-time, ~8GB)
+mkdir -p kraken2_db
+cd kraken2_db
+wget https://genome-idx.s3.amazonaws.com/kraken/k2_mini_20240112.tar.gz
+tar -xzf k2_mini_20240112.tar.gz
+cd ..
+
 # Download sample data or use your own
 # Expected format: paired-end FASTQ files (sample_R1.fastq.gz, sample_R2.fastq.gz)
-
-# Download Kraken2 database (one-time)
-wget https://genome-idx.s3.amazonaws.com/kraken/k2_standard_20240112.tar.gz
-tar -xzf k2_standard_20240112.tar.gz -C kraken2_db/
 
 # Run pipeline
 nextflow run workflow/main.nf \
   --reads 'data/*_R{1,2}.fastq.gz' \
-  --kraken_db kraken2_db/k2_standard_20240112 \
+  --kraken_db kraken2_db/k2_mini_20240112 \
   --outdir results
 ```
 
-#### 2. CLI Analysis (Quick Interpretation)
+#### 3. CLI Analysis (Quick Interpretation)
 
 ```bash
 # Analyze pre-computed abundance table
@@ -99,7 +125,7 @@ python -m api.cli dysbiosis abundance_table.tsv sample_001
 python -m api.cli diversity abundance_table.tsv
 ```
 
-#### 3. REST API
+#### 4. REST API
 
 ```bash
 # Start API server
