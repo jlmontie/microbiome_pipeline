@@ -274,10 +274,10 @@ If you use this pipeline in research, please cite:
 
 ```bibtex
 @software{microbiome_pipeline_2025,
-  author = {Your Name},
+  author = {Jesse Montgomery},
   title = {Microbiome Metagenomic Analysis Pipeline},
   year = {2025},
-  url = {https://github.com/yourusername/microbiome_pipeline}
+  url = {https://github.com/jlmontie/microbiome_pipeline}
 }
 ```
 
